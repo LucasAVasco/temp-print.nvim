@@ -84,6 +84,22 @@ T["actions"]["delete and toggle comment are repeatable"] = function()
     eq(count_blocks(), 1)
 end
 
+T["actions"]["custom moves the cursor into the empty print and starts Insert mode"] = function()
+    H.set_buffer(child, { "local a = 1", "local b = 2" }, "lua")
+    map("ge", "custom")
+    H.cursor(child, 1, 0)
+    child.type_keys("ge")
+    eq(child.api.nvim_get_mode().mode, "i")
+    child.type_keys("print(a)", "<Esc>")
+    eq(H.get_lines(child), {
+        "local a = 1",
+        "-- TEMP_PRINT_NVIM_MARKER_START_CUSTOM",
+        "print(a)",
+        "-- TEMP_PRINT_NVIM_MARKER_END",
+        "local b = 2",
+    })
+end
+
 T["command"] = MiniTest.new_set()
 
 T["command"]["inserts, comments and deletes prints"] = function()

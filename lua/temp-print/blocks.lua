@@ -37,7 +37,7 @@ local M = {}
 ---@field errors TempPrint.ParseError[]
 
 ---The types of the prints created by this plugin
-M.TYPES = { "location", "variable", "previous_line", "next_line" }
+M.TYPES = { "location", "variable", "previous_line", "next_line", "custom" }
 
 ---Builds the text of a start marker
 ---@param type string?

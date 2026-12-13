@@ -256,4 +256,35 @@ T["options"]["format_file_path receives the full path"] = function()
     eq(H.get_lines(child)[5], '    vim.print("file.lua!:5 M.run")')
 end
 
+T["custom"] = MiniTest.new_set()
+
+T["custom"]["inserts an empty print after the row, with its indentation"] = function()
+    H.set_buffer(child, { "local function f()", "    local a = 1", "end" }, "lua")
+    H.cursor(child, 2, 0)
+    eq({ H.lua(child, "return { TempPrint.insert_custom() }") }, { { true, 4 } })
+    eq(H.get_lines(child), {
+        "local function f()",
+        "    local a = 1",
+        "    -- TEMP_PRINT_NVIM_MARKER_START_CUSTOM",
+        "    ",
+        "    -- TEMP_PRINT_NVIM_MARKER_END",
+        "end",
+    })
+    eq(child.api.nvim_win_get_cursor(0), { 2, 0 })
+end
+
+T["custom"]["offset -1 places it before the row"] = function()
+    H.set_buffer(child, { "local a = 1", "local b = 2" }, "lua")
+    eq({ H.lua(child, "return { TempPrint.insert_custom(0, 2, -1) }") }, { { true, 3 } })
+    eq(H.get_lines(child)[2], "-- TEMP_PRINT_NVIM_MARKER_START_CUSTOM")
+    eq(H.get_lines(child)[5], "local b = 2")
+end
+
+T["custom"]["only needs a commentstring"] = function()
+    H.set_buffer(child, { "a: 1" }, "yaml", "sub/file.yaml")
+    child.bo.commentstring = "# %s"
+    eq(H.lua(child, "return TempPrint.insert_custom(0, 1)"), true)
+    eq(H.get_lines(child), { "a: 1", "# TEMP_PRINT_NVIM_MARKER_START_CUSTOM", "", "# TEMP_PRINT_NVIM_MARKER_END" })
+end
+
 return T

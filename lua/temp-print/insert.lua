@@ -191,6 +191,31 @@ function M.variable(buffer, row, col, offset)
     return insert_at_offset(buffer, row, col, offset, variable_spec)
 end
 
+---Inserts a custom print: markers around an empty line (with the indentation), for code written by the user. Custom
+---prints are never regenerated. Only needs the commentstring, not a filetype configuration
+---@param buffer integer? Defaults to the current buffer
+---@param row integer? Defaults to the cursor
+---@param offset integer? The print is inserted after the line `row + offset`. Defaults to 0 (after the row)
+---@return boolean success
+---@return integer? content_row Row of the empty line
+function M.custom(buffer, row, offset)
+    buffer = util.resolve_buffer(buffer)
+    if not row then
+        local err
+        row, err = util.cursor(buffer)
+        if not row then
+            util.notify(err --[[@as string]])
+            return false
+        end
+    end
+
+    local after = clamp_row(buffer, row + (offset or 0))
+    if not M.insert_blocks(buffer, after, { { type = "custom", lines = { "" } } }) then
+        return false
+    end
+    return true, after + 2
+end
+
 ---Calls `fn` for each non-blank row of the range that is not part of a temporary print. Rows are processed from the
 ---top and shifted by the lines inserted so far, so the line numbers of the inserted prints stay correct
 ---@param buffer integer?

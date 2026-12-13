@@ -200,6 +200,11 @@ M.subcommands = {
         require("temp-print.insert").next_line(0)
     end),
 
+    custom = {
+        run = function(args)
+            require("temp-print.actions").custom(offset_arg(args))
+        end,
+    },
     delete = range_subcommand("delete_range"),
     comment = range_subcommand("comment_range"),
     uncomment = range_subcommand("uncomment_range"),

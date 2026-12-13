@@ -19,6 +19,7 @@ func main() {
 
 - **Print types**: location (file, line and context, like `MyClass#method`), variable, previous line, and next line. There are also
   combinations, like a variable printed before and after a line.
+- **Custom prints**: empty prints where you write your own code. They are never regenerated.
 - **Auto-update**: before saving, location and line prints are regenerated, so their line numbers, file path and context stay correct.
 - **Edit**: delete, comment or uncomment one print, a range of prints, or all of them.
 - **Navigate** to the next, previous, first or last print.
@@ -116,6 +117,8 @@ return {
         { "<leader>pA", action("variable_around_with_line"), desc = "Print variable around, and the line" },
         { "<leader>pj", action("previous_line_below"), mode = { "n", "x" }, desc = "Print the line (after it)" },
         { "<leader>pk", action("next_line_above"), mode = { "n", "x" }, desc = "Print the line (before it)" },
+        { "<leader>pe", action("custom"), desc = "Custom temporary print (empty, for your own code)" },
+        { "<leader>pE", action("custom", -1), desc = "Custom temporary print before the line" },
 
         -- Edition
         { "<leader>pd", action("delete"), mode = { "n", "x" }, desc = "Delete temporary print(s)" },
@@ -299,7 +302,7 @@ print command(s)
 <comment> TEMP_PRINT_NVIM_MARKER_END
 ```
 
-- The type suffix is `_LOCATION`, `_VARIABLE`, `_PREVIOUS_LINE` or `_NEXT_LINE`. Any other suffix, or no suffix, is allowed.
+- The type suffix is `_LOCATION`, `_VARIABLE`, `_PREVIOUS_LINE`, `_NEXT_LINE` or `_CUSTOM`. Any other suffix, or no suffix, is allowed.
 - A start marker also closes the print that is still open. So prints can be chained and share one end marker, and a print may end at the
   start of the next one.
 - A start marker that is never closed, or an end marker without a start, is an error. Operations that change the buffer (delete, clear,
@@ -322,6 +325,18 @@ numbers, which would become outdated.
 
 Removing the type suffix of a print (`TEMP_PRINT_NVIM_MARKER_START`) also protects it from the auto-update. Commented prints are not updated
 either.
+
+### Custom prints
+
+A custom print is an empty print where you write your own code. It does not need a filetype configuration, only a `'commentstring'`, and is
+never regenerated. It is still deleted, commented, listed and navigated like the other prints. The `custom` action and subcommand insert it
+after the cursor line (or after `cursor + offset`), move the cursor into it and start Insert mode:
+
+```python
+# TEMP_PRINT_NVIM_MARKER_START_CUSTOM
+print(f"{len(items)=}", items[:3])  # written by you
+# TEMP_PRINT_NVIM_MARKER_END
+```
 
 The auto-update can be turned off with `auto_update = false`, or at runtime with `enable_auto_update()`, `disable_auto_update()` and
 `toggle_auto_update()`. `update()` regenerates the prints immediately.
@@ -349,6 +364,8 @@ can be repeated with `.`.
 
 Other actions: `comment`, `uncomment`, `loclist`, and `toggle_auto_update`.
 
+`custom` starts Insert mode in the new print, so `.` repeats the text you typed instead of inserting another print.
+
 Offsets: the print goes after the line `cursor + offset`, so `-1` places it before the cursor line. The variable always comes from the
 cursor.
 
@@ -362,6 +379,7 @@ cursor.
 | `variable [offset]`, `variable_with_line [offset]`           | Variable print, optionally preceded by a print of the line                                |
 | `variable_around`, `variable_around_with_line`               | Variable print before and after the line                                                  |
 | `previous_line`, `next_line`                                 | Print of the line, after / before it. With a range: each non-blank line                   |
+| `custom [offset]`                                            | Empty print for your own code, then Insert mode                                           |
 | `delete`, `comment`, `uncomment`, `toggle_comment`           | Act on the print under the cursor, or on the range                                        |
 | `clear`, `comment_all`, `uncomment_all`                      | Act on every print of the buffer                                                          |
 | `update`                                                     | Regenerate location and line prints                                                       |
@@ -409,6 +427,7 @@ tp.insert_variable_with_line(buffer, row, col, offset)
 tp.insert_variable_around(buffer, row, col, with_line)
 tp.insert_previous_line(buffer, row)
 tp.insert_next_line(buffer, row)
+tp.insert_custom(buffer, row, offset) -- also returns the row of the empty line
 
 -- Return the number of affected prints, or nil if the buffer has invalid prints
 tp.delete_at(buffer, row)

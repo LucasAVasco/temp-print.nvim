@@ -116,6 +116,18 @@ function M.next_line_above()
     end)
 end
 
+---Inserts a custom print (an empty print for your own code) after the line `cursor + offset`, moves the cursor into it
+---and starts Insert mode. Not repeatable with `.`, which repeats the typed text instead
+---@param offset integer? -1 places it before the cursor line
+function M.custom(offset)
+    local ok, content_row = insert.custom(0, (cursor()), offset)
+    if not ok or not content_row then
+        return
+    end
+    vim.api.nvim_win_set_cursor(0, { content_row, #vim.api.nvim_buf_get_lines(0, content_row - 1, content_row, true)[1] })
+    vim.cmd.startinsert({ bang = true })
+end
+
 ---Deletes the temporary print under the cursor, or the ones in the selection
 function M.delete()
     run(function(first, last)

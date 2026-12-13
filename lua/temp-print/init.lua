@@ -69,6 +69,11 @@ M.insert_previous_line = forward("temp-print.insert", "previous_line")
 ---@type fun(buffer: integer?, row: integer?): boolean
 M.insert_next_line = forward("temp-print.insert", "next_line")
 
+---Inserts a custom print (markers around an empty line, for your own code) after the line `row + offset`. It is never
+---regenerated. Also returns the row of the empty line
+---@type fun(buffer: integer?, row: integer?, offset: integer?): boolean, integer?
+M.insert_custom = forward("temp-print.insert", "custom")
+
 -- Edition. Return the number of affected prints, or nil if the buffer has invalid prints
 
 ---@type fun(buffer: integer?, row: integer?): integer?

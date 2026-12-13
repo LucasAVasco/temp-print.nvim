@@ -53,6 +53,18 @@ T["location list"] = function()
     eq(texts, { "2 location: print(1)", "6 previous_line: print(2)", "8 commented variable: -- print(3)" })
 end
 
+T["custom prints are commented and listed like the others"] = function()
+    local custom = { "local a = 1", S .. "_CUSTOM", "print('custom', a)", E }
+    H.set_buffer(child, custom, "lua")
+    local buffer = child.api.nvim_get_current_buf()
+    eq(H.lua(child, "return TempPrint.comment_at(0, 3)"), 1)
+    eq(H.get_lines(child)[2], "-- COMMENTED_TEMP_PRINT_NVIM_MARKER_START_CUSTOM")
+    eq(H.lua(child, "return TempPrint.to_loclist()"), 1)
+    eq(child.fn.getloclist(1)[1].text, "commented custom: -- print('custom', a)")
+    eq(H.lua(child, ("return TempPrint.uncomment_at(%d, 3)"):format(buffer)), 1)
+    eq(H.get_lines(child, buffer), custom)
+end
+
 T["quickfix of a directory"] = function()
     local directory = child.fn.tempname()
     child.fn.mkdir(directory .. "/sub", "p")

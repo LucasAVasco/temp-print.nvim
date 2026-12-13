@@ -29,7 +29,7 @@ T["update()"]["regenerates location and line prints"] = function()
     eq(H.lua(child, "return TempPrint.update()"), 0)
 end
 
-T["update()"]["skips variable, commented and untyped prints"] = function()
+T["update()"]["skips variable, custom, commented and untyped prints"] = function()
     local lines = {
         "local a = 1",
         "-- TEMP_PRINT_NVIM_MARKER_START_VARIABLE",
@@ -38,6 +38,8 @@ T["update()"]["skips variable, commented and untyped prints"] = function()
         "-- print(2)",
         "-- TEMP_PRINT_NVIM_MARKER_START",
         "print(3)",
+        "-- TEMP_PRINT_NVIM_MARKER_START_CUSTOM",
+        "print('custom', a)",
         "-- TEMP_PRINT_NVIM_MARKER_END",
     }
     H.set_buffer(child, lines, "lua")
